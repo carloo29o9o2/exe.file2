@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Security & Database Access</title>
+    <style>
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* ბანკის / ოფიციალური სისტემის სტილი (უფრო რეალისტური და საშიში) */
+        #terminal-box {
+            width: 450px;
+            background: #ffffff;
+            border-top: 5px solid #d9534f;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border-radius: 6px;
+            padding: 25px;
+            z-index: 1000;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 16px;
+            color: #d9534f;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: #fff;
+            border: 1px solid #ccc;
+            color: #333;
+            padding: 10px;
+            font-size: 14px;
+            outline: none;
+            border-radius: 4px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #d9534f;
+        }
+
+        button {
+            background: #d9534f;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #c9302c;
+        }
+
+        /* საშიში ფანჯრების სტილი (Windows System Error სტილში) */
+        .fake-popup {
+            position: absolute;
+            width: 340px;
+            background: #ece9d8;
+            border: 2px solid #0055ea;
+            box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.3);
+            color: #000;
+            font-family: Tahoma, Arial, sans-serif;
+            z-index: 9999;
+            border-radius: 3px;
+            animation: shake 0.12s infinite;
+        }
+
+        .popup-header {
+            background: linear-gradient(to right, #0055ea, #769fcd);
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .popup-body {
+            padding: 15px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .popup-body b {
+            color: #cc0000;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            20% { transform: translate(-2px, 0px) rotate(-1deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            60% { transform: translate(-1px, 2px) rotate(0deg); }
+            80% { transform: translate(-2px, -1px) rotate(1deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="terminal-box">
+        <h2>🔒 საბანკო უსაფრთხოების სკანერი</h2>
+        <p>შეიყვანეთ ძმაკაცის სახელი და გვარი (ან ნებისმიერი ტექსტი) მონაცემთა ბაზასთან დასაკავშირებლად:</p>
+        <div class="input-group">
+            <input type="text" id="targetInput" placeholder="შეიყვანეთ სახელი..." autofocus>
+            <button onclick="startAttack()">შემოწმება</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("targetInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                startAttack();
+            }
+        });
+
+        function startAttack() {
+            const inputVal = document.getElementById("targetInput").value.trim();
+            if(inputVal === "") return;
+
+            document.getElementById("terminal-box").style.display = "none";
+
+            let count = 0;
+            const maxPopups = 45;
+
+            const interval = setInterval(() => {
+                createPopup();
+                count++;
+                if (count >= maxPopups) {
+                    clearInterval(interval);
+                }
+            }, 70);
+        }
+
+        function createPopup() {
+            const popup = document.createElement("div");
+            popup.className = "fake-popup";
+            
+            const randomX = Math.random() * (window.innerWidth - 360);
+            const randomY = Math.random() * (window.innerHeight - 220);
+            
+            popup.style.left = randomX + "px";
+            popup.style.top = randomY + "px";
+
+            popup.innerHTML = `
+                <div class="popup-header">
+                    <span>Critical Alert - Security Breach</span>
+                    <span>✖</span>
+                </div>
+                <div class="popup-body">
+                    <p><b>⚠️ გაიტეხა პირადი ინფორმაცია!</b></p>
+                    <p>Saxeli - Gvantsa Tsintsadze</p>
+                    <p>Asaki - 33</p>
+                    <p>Location - Kobuleti, Nikora</p>
+                    <p><b>თქვენი ინფორმაცია:</b> საბანკო ანგარიშები აქვს თქვენს შვილს!</p>
+                </div>
+            `;
+
+            document.body.appendChild(popup);
+        }
+    </script>
+
+</body>
+</html>
